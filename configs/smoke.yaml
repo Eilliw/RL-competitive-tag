@@ -1,0 +1,8 @@
+# Tiny end-to-end check (~1 min). Not used for results.
+base: base.yaml
+name: smoke
+mode: selfplay
+generations: 2
+updates_per_gen: 3
+league:
+  latest_prob: 0.8

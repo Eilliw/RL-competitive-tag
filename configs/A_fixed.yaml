@@ -1,0 +1,4 @@
+# Run A — Q1 control: tagger trains vs. flee-evader, evader trains vs. greedy-tagger.
+base: base.yaml
+name: A_fixed
+mode: fixed

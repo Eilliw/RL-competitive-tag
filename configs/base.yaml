@@ -1,0 +1,26 @@
+# Shared settings. Frozen after Nov 13 (no tuning after hyperparameter lock).
+generations: 10
+updates_per_gen: 50          # 50 updates x 2048 steps = ~102k env steps per role per generation
+hidden: 64
+env:
+  max_cycles: 200
+  step_reward: 0.01
+  tag_reward: 10.0
+  boundary: true             # keep MPE evader boundary penalty (|x|>0.9); tagger unbounded
+ppo:
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  lr: 3.0e-4                 # linearly decayed to 0 over each role's updates
+  max_grad_norm: 0.5
+  num_envs: 8
+  num_steps: 256
+  epochs: 4
+  minibatches: 4
+curriculum:
+  enabled: true
+  start: 0.7                 # evader max_speed
+  end: 1.3
+  ramp_generations: 5        # linear ramp over generations 1..5, full speed from gen 5 on

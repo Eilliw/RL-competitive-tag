@@ -1,0 +1,11 @@
+# Python >= 3.11 (mpe2 1.2.0 requires it). Tested with Python 3.13 (Linux, CPU only).
+mpe2==1.2.0
+pettingzoo==1.28.0
+gymnasium==1.4.0
+numpy>=1.26,<3
+torch>=2.2
+pyyaml>=6.0
+pandas>=2.0
+matplotlib>=3.8
+imageio>=2.34
+pygame-ce>=2.4   # rendering for demo GIFs (pulled in by mpe2)

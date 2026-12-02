@@ -1,0 +1,21 @@
+training C_league seed=4 -> /home/claude/cat-and-mouse/results/runs/C_league_s4
+[gen  1] tagger speed=0.70 train_tag_rate=0.692 steps=102400 t=26s
+[gen  1] evader speed=0.70 train_tag_rate=0.845 steps=204800 t=55s
+[gen  2] tagger speed=0.85 train_tag_rate=0.995 steps=307200 t=82s
+[gen  2] evader speed=0.85 train_tag_rate=0.980 steps=409600 t=110s
+[gen  3] tagger speed=1.00 train_tag_rate=0.997 steps=512000 t=138s
+[gen  3] evader speed=1.00 train_tag_rate=0.816 steps=614400 t=168s
+[gen  4] tagger speed=1.15 train_tag_rate=0.995 steps=716800 t=196s
+[gen  4] evader speed=1.15 train_tag_rate=0.855 steps=819200 t=226s
+[gen  5] tagger speed=1.30 train_tag_rate=0.994 steps=921600 t=255s
+[gen  5] evader speed=1.30 train_tag_rate=0.773 steps=1024000 t=282s
+[gen  6] tagger speed=1.30 train_tag_rate=1.000 steps=1126400 t=313s
+[gen  6] evader speed=1.30 train_tag_rate=0.989 steps=1228800 t=342s
+[gen  7] tagger speed=1.30 train_tag_rate=0.995 steps=1331200 t=372s
+[gen  7] evader speed=1.30 train_tag_rate=0.990 steps=1433600 t=403s
+[gen  8] tagger speed=1.30 train_tag_rate=0.995 steps=1536000 t=437s
+[gen  8] evader speed=1.30 train_tag_rate=0.989 steps=1638400 t=472s
+[gen  9] tagger speed=1.30 train_tag_rate=0.995 steps=1740800 t=504s
+[gen  9] evader speed=1.30 train_tag_rate=0.991 steps=1843200 t=535s
+[gen 10] tagger speed=1.30 train_tag_rate=0.999 steps=1945600 t=567s
+[gen 10] evader speed=1.30 train_tag_rate=0.993 steps=2048000 t=598s

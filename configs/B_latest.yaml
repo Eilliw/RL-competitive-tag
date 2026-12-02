@@ -1,0 +1,6 @@
+# Run B — Q1 treatment / Q2 control: self-play vs. newest opponent checkpoint only.
+base: base.yaml
+name: B_latest
+mode: selfplay
+league:
+  latest_prob: 1.0

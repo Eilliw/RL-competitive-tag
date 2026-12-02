@@ -1,0 +1,6 @@
+# Run C — Q2 treatment: self-play with league (80% latest, 20% uniform over older checkpoints).
+base: base.yaml
+name: C_league
+mode: selfplay
+league:
+  latest_prob: 0.8
