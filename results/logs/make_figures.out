@@ -1,0 +1,22 @@
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/figures/training_curves.png
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/figures/learning_curves.png
+               question   role          comparison  mean_diff  ci95  seeds  ci_excludes_0
+Q1 (self-play vs fixed) tagger  B_latest - A_fixed      0.345 0.274      5           True
+   Q1 (league vs fixed) tagger  C_league - A_fixed      0.388 0.338      5           True
+  Q2 (league vs latest) tagger C_league - B_latest      0.043 0.113      5          False
+Q1 (self-play vs fixed) evader  B_latest - A_fixed      0.032 0.099      5          False
+   Q1 (league vs fixed) evader  C_league - A_fixed      0.055 0.051      5           True
+  Q2 (league vs latest) evader C_league - B_latest      0.023 0.058      5          False
+     run   role  score_mean  score_ci95  ttc_mean  ttc_ci95  survival_mean  survival_ci95  seeds
+ A_fixed evader       0.282       0.084    39.990     2.667         83.450         14.633      5
+ A_fixed tagger       0.470       0.315    65.582    19.001        137.280         42.983      5
+B_latest evader       0.314       0.042    47.933     5.522         92.503          8.386      5
+B_latest tagger       0.815       0.060    38.670     2.940         67.054         10.161      5
+C_league evader       0.337       0.038    47.688     2.370         96.859          5.399      5
+C_league tagger       0.858       0.094    35.565     6.273         56.473         20.690      5
+scripted evader       0.680       0.027    59.888     2.074        154.768          3.656      5
+scripted tagger       0.293       0.008    20.818     1.553        147.974          1.291      5
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/figures/q1_q2_heldout.png
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/figures/forgetting.png
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/figures/tournament_B_latest_s0.png
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/figures/tournament_C_league_s0.png

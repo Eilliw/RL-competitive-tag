@@ -1,7 +1,7 @@
 question,role,comparison,mean_diff,ci95,seeds,ci_excludes_0
-Q1 (self-play vs fixed),tagger,B_latest - A_fixed,0.2878571428571428,0.14773183961185232,5,True
-Q1 (league vs fixed),tagger,C_league - A_fixed,0.27699999999999997,0.2086585265136729,5,True
-Q2 (league vs latest),tagger,C_league - B_latest,-0.01085714285714281,0.14037753342370157,5,False
-Q1 (self-play vs fixed),evader,B_latest - A_fixed,0.014142857142857146,0.12836400586279179,5,False
-Q1 (league vs fixed),evader,C_league - A_fixed,-0.052000000000000005,0.09510358347891318,5,False
-Q2 (league vs latest),evader,C_league - B_latest,-0.06614285714285714,0.14486647624651341,5,False
+Q1 (self-play vs fixed),tagger,B_latest - A_fixed,0.3446428571428571,0.2742992794309283,5,True
+Q1 (league vs fixed),tagger,C_league - A_fixed,0.3879285714285714,0.33811833842014544,5,True
+Q2 (league vs latest),tagger,C_league - B_latest,0.04328571428571428,0.11265106870187015,5,False
+Q1 (self-play vs fixed),evader,B_latest - A_fixed,0.031857142857142876,0.09852595470582294,5,False
+Q1 (league vs fixed),evader,C_league - A_fixed,0.0547142857142857,0.050717555505053295,5,True
+Q2 (league vs latest),evader,C_league - B_latest,0.022857142857142833,0.058491765078862314,5,False

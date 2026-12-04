@@ -1,25 +1,2 @@
-wrote /home/claude/cat-and-mouse/results/eval/heldout.csv (560 rows)
-wrote /home/claude/cat-and-mouse/results/eval/forgetting.csv (290 rows)
-wrote /home/claude/cat-and-mouse/results/eval/curves.csv (320 rows)
-wrote /home/claude/cat-and-mouse/results/figures/training_curves.png
-wrote /home/claude/cat-and-mouse/results/figures/learning_curves.png
-               question   role          comparison  mean_diff  ci95  seeds  ci_excludes_0
-Q1 (self-play vs fixed) tagger  B_latest - A_fixed      0.288 0.148      5           True
-   Q1 (league vs fixed) tagger  C_league - A_fixed      0.277 0.209      5           True
-  Q2 (league vs latest) tagger C_league - B_latest     -0.011 0.140      5          False
-Q1 (self-play vs fixed) evader  B_latest - A_fixed      0.014 0.128      5          False
-   Q1 (league vs fixed) evader  C_league - A_fixed     -0.052 0.095      5          False
-  Q2 (league vs latest) evader C_league - B_latest     -0.066 0.145      5          False
-     run   role  score_mean  score_ci95  ttc_mean  ttc_ci95  survival_mean  survival_ci95  seeds
- A_fixed evader       0.347       0.057    44.835     5.997         98.494         12.960      5
- A_fixed tagger       0.512       0.166    78.363     6.620        137.701         18.547      5
-B_latest evader       0.361       0.121    49.980     6.220        101.914         21.597      5
-B_latest tagger       0.800       0.141    33.185     5.026         65.176         26.247      5
-C_league evader       0.295       0.053    47.392     6.375         89.119         12.294      5
-C_league tagger       0.789       0.098    37.089     8.203         70.756         14.041      5
-scripted evader       0.584       0.037    65.191     1.706        143.738          4.635      5
-scripted tagger       0.278       0.008    18.542     1.990        150.249          1.017      5
-wrote /home/claude/cat-and-mouse/results/figures/q1_q2_heldout.png
-wrote /home/claude/cat-and-mouse/results/figures/forgetting.png
-wrote /home/claude/cat-and-mouse/results/figures/tournament_B_latest_s0.png
-wrote /home/claude/cat-and-mouse/results/figures/tournament_C_league_s0.png
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/eval/heldout.csv (560 rows)
+wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/eval/forgetting.csv (290 rows)
