@@ -174,7 +174,7 @@ def fig_heldout():
         ax.set_ylim(0, 1.05)
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("score (higher = better for that role)")
-    fig.suptitle(y=1.02, t="Q1/Q2 · held-out evaluation (pool = scripted + other-seed finals; mean ± 95% CI over seeds; dots = individual seeds)",
+    fig.suptitle(y=1.02, t="Held-out evaluation (pool = scripted + other-seed finals; mean ± 95% CI over seeds; dots = individual seeds)",
                  x=0.01, ha="left", color=INK)
     save(fig, "q1_q2_heldout.png")
 
@@ -224,7 +224,7 @@ def fig_tournament():
         ax.grid(False)
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
         cb.set_label("tag rate (tagger wins)")
-        ax.set_title(f"Q3 · tournament, {name} (200 eps/cell)", loc="left", color=INK, fontsize=10)
+        ax.set_title(f"Tournament, {name} (200 episodes per cell)", loc="left", color=INK, fontsize=10)
         save(fig, f"tournament_{name}.png")
 
 
@@ -278,7 +278,7 @@ def fig_paired_diff():
     h_, l_ = axes[0].get_legend_handles_labels()
     uniq = dict(zip(l_, h_))
     fig.legend(list(uniq.values()), list(uniq.keys()), loc="lower center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, -0.1))
-    fig.suptitle(y=1.02, t="Q1 / Q2 · paired difference in tagger tag rate (mean ± 95% CI over 5 seeds)",
+    fig.suptitle(y=1.02, t="Paired difference in tagger tag rate between training setups (mean ± 95% CI over 5 seeds)",
                  x=0.01, ha="left", color=INK)
     save(fig, "paired_differences.png")
 
