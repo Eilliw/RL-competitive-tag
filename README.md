@@ -9,7 +9,7 @@ We co-evolve a pursuer (**tagger**) and an evader with PPO in a 1-vs-1 version o
 - **Q2.** Does a league (80% latest opponent / 20% older checkpoints) beat latest-only self-play?
 - **Q3.** Does self-play make real progress, or does it cycle? (generation-vs-generation tournament)
 
-Results, plots and discussion are in [`REPORT/report.pdf`](REPORT/report.pdf).
+Results, plots and discussion are in [`REPORT/report.pdf`](REPORT/report.pdf) (source: `REPORT/report.md`). A plain-language tour of the code is in [`docs/review/walkthrough.md`](docs/review/walkthrough.md).
 
 ![demo](results/figures/demo.gif)
 
@@ -20,12 +20,14 @@ python -m venv .venv && source .venv/bin/activate   # Python >= 3.11 (required b
 pip install -r requirements.txt
 ```
 
-Everything runs on CPU. One 2M-step training run takes about 4–8 minutes on one core.
+Everything runs on CPU. One 2M-step training run takes about 3 minutes on one core (Apple silicon); the 15 runs take about 10 minutes with 8 in parallel. Training is reproducible for a given seed on one machine but differs slightly across machines.
+Tested with Python 3.13, torch 2.15, mpe2 1.2.0 and pytest 9.2.
 
 ## Reproduce everything
 
 ```bash
-# 0. smoke test (~20 s)
+# 0. smoke test (a few seconds) and unit tests
+python -m pytest tests
 python scripts/train.py --config configs/smoke.yaml --seed 0 --out /tmp/smoke
 
 # 1. train the 15 runs (A/B/C x seeds 0-4)
@@ -42,7 +44,7 @@ python scripts/tournament.py --run results/runs/C_league_s0   # Q3 heatmap
 python scripts/tournament.py --run results/runs/B_latest_s0   # (comparison)
 
 # 3. figures + demo
-python scripts/make_figures.py
+python scripts/make_figures.py       # also writes the summary_*.csv files used in the report
 python scripts/render_demo.py --tagger tagger_final.pt --evader evader_final.pt --out results/figures/demo.gif
 ```
 
@@ -77,6 +79,8 @@ catmouse/
   evaluate.py   match runner, metrics, round-robin, Wilson CIs
   jobs.py       parallel match execution
 scripts/      train.py, eval.py, tournament.py, make_figures.py, render_demo.py
+tests/        unit tests (environment, curriculum, league, metrics, checkpoints, script imports)
+docs/         presentation-brief.md (deck handoff), review/ (audit notes, walkthrough, number checks)
 results/      runs/<run>_s<seed>/{checkpoints,train_log.csv,config.json}, eval/*.csv, figures/
 REPORT/       report.md / report.pdf
 ```

@@ -90,9 +90,10 @@ A tagger's score is its mean tag rate over the pool; an evader's score is its me
 pairings. Additional metrics: mean time to capture (tagged episodes only), mean evader survival time, and
 the final agent's win rate against its own earlier generations (a forgetting check).
 
-**Compute.** Everything ran on CPU. One 102k-step generation takes about 25 s on one core (about 4k env
-steps/s including PPO updates), so a full run takes 4–8 minutes. Evaluating a pairing (200 episodes) takes
-1–4 s.
+**Compute.** Everything ran on CPU (macOS, Apple silicon). A full 10-generation run takes about 3 minutes
+on one core, and the 15 runs take about 10 minutes with 8 in parallel. Training is reproducible for a given
+seed on one machine (logs match except wall-clock time) but not across machines, because of floating-point
+differences, so the exact numbers below belong to the run in `results/`.
 
 # 5. Results
 
@@ -111,16 +112,21 @@ tagger has to clear, and 0.63 survival is the bar for a learned evader.
 ![Every saved checkpoint evaluated at full evader speed against the scripted opponents (100 episodes per
 point, mean ± 95% CI over 5 seeds).](../results/figures/learning_curves.png)
 
-Self-play taggers (B, C) pass the greedy baseline within two generations and reach about 0.93 tag rate
-against the flee evader by generation 3–4, *even though they never trained against it*. The tagger trained
-directly against the flee evader (A) improves only slowly, from 0.03 to 0.28, and ends below greedy. With
-a sparse ±10 reward and an opponent that is hard to catch from the start, a random-init tagger almost never
-scores and gets little gradient signal. Self-play gives it a natural curriculum instead: the generation-0
-evader is a random policy and is easy to catch. Training-time curves are in Appendix A.
+Self-play taggers (B, C) pass the greedy baseline (0.37) within two to three generations (generation 2:
+B 0.55, C 0.86). Their mean tag rate against the flee evader peaks at 0.87 (B, generation 4) and 0.97
+(C, generation 3), *even though they never trained against it*. The tagger trained directly against the flee
+evader (A) improves steadily but more slowly, from 0.03 at generation 1 to 0.37 at generation 10 (equal to
+greedy), and its seeds end far apart (0.14, 0.16, 0.32, 0.24 and 1.00). With a sparse ±10 reward and an
+opponent that is hard to catch from the start, a random-init tagger almost never scores and gets little
+gradient signal; we think this explains A's slow start but did not test it. Self-play gives the tagger a
+natural curriculum instead: the generation-0 evader is a random policy and is easy to catch. Training-time
+curves are in Appendix A and the training losses in Appendix C.
 
-After generation 5, when the evader reaches full speed and its own policy improves, **B taggers collapse
-against flee (0.93 → 0.34)** while **C taggers mostly hold (0.93 → 0.74)**. All learned evaders beat the
-greedy tagger more often than the flee evader does (0.72–0.81 survival vs. 0.63).
+After generation 5, when the evader reaches full speed and its own policy improves, **both self-play taggers
+fall against flee**: B from 0.87 to 0.33 and C from 0.97 to 0.31 by generation 10, no better than greedy or
+A. The seeds of C end far apart (0.08, 0.17, 0.36, 0.84 and 0.08; see the figure in §5.3). All learned evaders at
+generation 10 beat the greedy tagger more often than the flee evader does (survival 0.79 for A, 0.70 for B,
+0.73 for C, vs. 0.63).
 
 ## 5.3 Q1 and Q2: held-out evaluation
 
@@ -129,70 +135,86 @@ a different seed). Mean over 5 seeds ± 95% t-interval.](../results/figures/q1_q
 
 | Run | Tagger score | Time to capture | Evader score | Evader survival time |
 |---|---|---|---|---|
-| scripted | 0.28 ± 0.01 | 18.5 | **0.58 ± 0.04** | 143.7 |
-| A · fixed | 0.51 ± 0.17 | 78.4 | 0.35 ± 0.06 | 98.5 |
-| B · self-play (latest) | **0.80 ± 0.14** | 33.2 | 0.36 ± 0.12 | 101.9 |
-| C · self-play + league | **0.79 ± 0.10** | 37.1 | 0.30 ± 0.05 | 89.1 |
+| scripted | 0.29 ± 0.01 | 20.8 | **0.68 ± 0.03** | 154.8 |
+| A · fixed | 0.47 ± 0.31 | 65.6 | 0.28 ± 0.08 | 83.5 |
+| B · self-play (latest) | **0.81 ± 0.06** | 38.7 | 0.31 ± 0.04 | 92.5 |
+| C · self-play + league | **0.86 ± 0.09** | 35.6 | 0.34 ± 0.04 | 96.9 |
 
 : Held-out scores (tagger: mean tag rate; evader: mean survival rate) and mean times in steps.
 
+![Paired per-seed difference in tagger tag rate between setups, on all held-out opponents and on the flee
+evader only (dot = mean ± 95% CI; circles = individual seeds).](../results/figures/paired_differences.png)
+
 | Comparison | Role | Paired difference (5 seeds) | CI excludes 0? |
 |---|---|---|---|
-| B − A (Q1) | tagger | **+0.29 ± 0.15** | yes |
-| C − A (Q1) | tagger | **+0.28 ± 0.21** | yes |
-| C − B (Q2) | tagger | −0.01 ± 0.14 | no |
-| B − A (Q1) | evader | +0.01 ± 0.13 | no |
-| C − A (Q1) | evader | −0.05 ± 0.10 | no |
-| C − B (Q2) | evader | −0.07 ± 0.15 | no |
-| C − B vs. *flee* only | tagger | +0.41 ± 0.51 (0.75 vs. 0.34) | no (bimodal B seeds) |
-| C − B vs. *random* only | tagger | **+0.15 ± 0.09** (0.83 vs. 0.67) | yes |
+| B − A (Q1) | tagger | **+0.34 ± 0.27** | yes |
+| C − A (Q1) | tagger | **+0.39 ± 0.34** | yes |
+| C − B (Q2) | tagger | +0.04 ± 0.11 | no |
+| B − A (Q1) | evader | +0.03 ± 0.10 | no |
+| C − A (Q1) | evader | +0.05 ± 0.05 | yes (just) |
+| C − B (Q2) | evader | +0.02 ± 0.06 | no |
+| B − A, *flee* only | tagger | −0.03 ± 0.52 | no |
+| C − A, *flee* only | tagger | −0.06 ± 0.68 | no |
+| C − B, *flee* only | tagger | −0.03 ± 0.54 | no |
+| C − B, *random* only | tagger | −0.03 ± 0.12 | no |
 
 : Paired differences on the same per-seed held-out pool.
 
-**Q1: yes for the tagger, no for the evader.** Self-play taggers beat fixed-opponent taggers by about
-0.28–0.29 tag rate on held-out opponents, and the paired intervals exclude zero. They also catch faster
-(33–37 vs. 78 steps). For the evader, self-play gave no measurable benefit, and **no learned evader matched
-the scripted flee evader** (0.58 survival). See §6 for why we think the evader is the harder role here.
+![Final tagger of each setup against each kind of opponent (dots = seeds, bar = mean over 5 seeds; dashed
+line = scripted greedy tagger).](../results/figures/by_opponent.png)
 
-**Q2: no overall difference, but the league helps robustness.** Averaged over the whole pool, B and C
-taggers are tied. The league's advantage shows up against *opponents unlike anything in self-play*: the
-flee evader (0.75 vs. 0.34; three of five B seeds collapse to ≤ 0.2, so the interval is wide) and the
-random evader (+0.15, significant). Latest-only self-play overfits to the current partner's style. The
-league slows that down without making the agent weaker against learned opponents. For the evader the
-league did not help (−0.07, not significant).
+**Q1: yes for the tagger on the mixed pool, but not against the flee evader.** Self-play taggers beat
+fixed-opponent taggers by 0.34–0.39 tag rate on the held-out pool, and the paired intervals exclude zero.
+They also catch faster (36–39 vs. 66 steps). Splitting the pool by opponent type, the tag rate is, for A, B
+and C: against the random evader 0.32, 0.73, 0.70; against learned evaders (final agents of other seeds)
+0.49, 0.86, 0.92; against the flee evader 0.37, 0.34, 0.31. The self-play advantage therefore comes from
+random and learned opponents, which A never trained against; against the scripted flee evader the three
+setups are indistinguishable. For the evader, self-play gave at most a small benefit (C − A +0.05, B − A not
+significant), and **no learned evader matched the scripted flee evader** (0.68 survival vs. 0.28–0.34). See
+§6 for why we think the evader is the harder role here.
+
+**Q2: no difference.** B and C taggers are tied on the whole pool (+0.04 ± 0.11), against the flee evader
+(−0.03 ± 0.54) and against the random evader (−0.03 ± 0.12). For the evader the difference is also not
+significant (+0.02 ± 0.06). Against the flee evader the spread across seeds is large: C ends at 0.08, 0.17,
+0.36, 0.84 and 0.08 (one of five seeds holds up) and B at 0.44, 0.53, 0.24, 0.20 and 0.32 (figure below). We
+therefore found no evidence that the league makes agents more robust to an unfamiliar scripted opponent in
+this study.
+
+![Final tagger against the flee evader, one dot per seed (line = mean over 5 seeds; dashed line = scripted
+greedy tagger, 0.37).](../results/figures/final_vs_flee.png)
 
 ## 5.4 Forgetting
 
 ![Final agent of each self-play run against its own earlier checkpoints (200 episodes per point, mean
 ± 95% CI over 5 seeds).](../results/figures/forgetting.png)
 
-Final taggers still beat almost every earlier evader (mean win rate 0.94 for B, 0.93 for C). Their worst
-case over earlier generations is 0.76 (B) and 0.66 (C), with wide intervals: some early evaders remain
-"blind spots". Final evaders lose to almost every earlier tagger except the random generation-0 tagger. In
-B, the final evader's worst case is 0.00 survival on every seed.
+Final taggers still beat almost every earlier evader (mean win rate 0.93 for B, 0.95 for C). Their worst
+case over earlier generations is 0.72 for both, with wide intervals: some early evaders remain "blind spots".
+Final evaders lose to almost every earlier tagger except the random generation-0 tagger (survival 0.73 for
+both B and C): their mean survival over earlier generations is 0.26 (B) and 0.23 (C), and the worst earlier
+generation gives 0.14 survival in B and 0.00 in C.
 
 ## 5.5 Q3: tournament
 
 ![Every tagger generation vs. every evader generation from run C, seed 0 (200 episodes per
 cell).](../results/figures/tournament_C_league_s0.png)
 
-**Q3: real progress for the tagger, with clear cycling.** The average tag rate of each tagger generation
-against all evaders rises from 0.50 (T1) to 0.91–0.98 (T6–T10). Every tagger catches the evader it was
-trained against ~100% of the time (T_i vs. E_{i−1} = 0.98–1.00 for all i in both B and C), so each
-generation fully exploits the previous one. But the matrix is **not transitive**:
+**Q3: real progress for the tagger, with cycling among the early and middle generations.** The average
+tag rate of each tagger generation against all evader generations is 0.57 (T1), 0.56 (T2), 0.81–0.86
+(T3–T6) and 0.97–1.00 (T7–T10). Every tagger catches the evader it was trained against almost every time
+(T_i vs. E_{i−1} ≥ 0.99 for all i in run C and 1.00 in run B), so each generation fully exploits the previous
+one. But the matrix is **not transitive** among the early and middle generations of run C:
 
-- T3 beats late evaders E5–E10 (0.89–0.98) but loses to E3 and E4; T4 and T5 then beat E3/E4 (1.00) but
-  drop to 0.34–0.60 against E5–E10. That is a rock-paper-scissors cycle across three generations.
-- The strongest taggers (T6–T10) catch every late evader ~100% of the time but **only 0.41–0.66 against
-  E3**. A behaviour probe shows E3 spends 50% of its time beyond |x| or |y| = 0.8 (next to the penalty
-  boundary), against 12–18% for E5 and E10. Late taggers have forgotten how to deal with an edge-hugging evader that was common only
-  briefly.
-- The latest-only run (B, seed 0; Appendix B) shows the same pattern more strongly: T3, T5 and T6 swing
-  between ~1.0 and ~0.3 against neighbouring evader generations.
+- T4 beats E3 and E5 (1.00) but catches E4 only 0.56 of the time; T5 beats E4 and E6 (1.00) but catches E5
+  only 0.45 of the time; T6 catches E6 only 0.60 of the time. The lowest cell in the matrix is T1 vs. E4
+  (0.30).
+- The late taggers T7–T10 score at least 0.88 against every evader generation in this seed.
+- The latest-only run (B, seed 0; Appendix B) keeps swinging later: T3, T5 and T6 go from ~1.0 to
+  0.27–0.37 against some evader generations, and even T7–T10 drop to 0.45 (against E4).
 
-The evader side shows almost no progress after generation 3. Column survival rates sit at 0.16–0.27 for
-E4–E10 against the full tagger set, which matches the held-out finding that the evader is the weaker
-learner.
+The evader side shows little progress after generation 4. Column survival rates (against all taggers) sit at
+0.17–0.23 for E4–E10, which matches the held-out finding that the evader is the weaker learner. The matrix is
+for one seed per run and should not be read as a general property of the setups.
 
 # 6. Discussion, errors and limitations
 
@@ -204,15 +226,19 @@ while the tagger is unbounded; (3) the *reward*: the evader's dense +0.01 per st
 −10 tag, and the boundary penalty (up to −10 per axis) gives it a second, competing objective. A useful
 follow-up is to rerun B and C with symmetric observations, or with walls in place of the penalty.
 
-**The fixed-opponent tagger failure is a reward-design issue, not a PPO bug.** A trained for the same budget as B
-and C, its training-time tag rate rose steadily (Appendix A), and greedy reaches 0.37 against the same
-opponent, so the task is learnable. The plan's fallback, MPE's distance shaping, would probably fix
-A. We did not use it, so all runs share one reward. With shaping, the A-vs-B gap would likely shrink.
+**The fixed-opponent tagger learns slowly and unevenly.** A trained for the same budget as B and C and its
+mean tag rate against the flee evader rose steadily (Appendix A), reaching 0.37 at generation 10, the same as
+the greedy tagger. One seed reached 1.00 and the other four ended at 0.14–0.32, so the task is learnable but
+not reliably so within this budget. We think the sparse reward is the reason (hypothesis, not tested). The
+plan's fallback, MPE's distance shaping, might help A; we did not use it, so all runs share one reward, and
+with shaping the A-vs-B gap might shrink.
 
 **Other limitations.**
-*Seeds:* 5 seeds per run give wide intervals, and several effects (C vs. B against flee) are suggestive
-rather than significant. *Compute:* each run is only about 2M env steps (≈1M per role); longer training
-could change the evader picture. *Tournament:* one seed per run. *Curriculum:* fixed schedule, applied to
+*Seeds:* 5 seeds per run give wide intervals, and every comparison against the flee evader has an interval
+that includes zero by a wide margin. *Machine dependence:* results are reproducible on one machine but not
+bit-identical across machines. *Compute:* each run is only about 2M env steps (≈1M per role); longer training
+could change the evader picture. *Tournament:* one seed per run. *Learning curves:* A's curves are scored against the opponent A trained on,
+B's and C's are not. *Curriculum:* fixed schedule, applied to
 the evader only; we did not ablate it. *Evaluation policy:* agents are evaluated with stochastic action
 sampling (fixed RNG seeds), as trained; deterministic arg-max play would give different numbers.
 *Environment version:* `simple_tag_v4` from mpe2 1.2.0 instead of v3 from the proposal; our wrapper
@@ -221,7 +247,10 @@ detects tags itself, so the v3/v4 termination difference does not affect us.
 **What went wrong during the project.** Current mpe2 releases removed `simple_tag_v3` and require Python
 ≥ 3.11, which broke our first environment setup. The stock reward pays ±10 *every* overlapping step and
 never ends the episode, so we had to write terminate-on-tag ourselves. Our first three-seed results had
-overlapping intervals for most comparisons, so we followed the plan and added two seeds to every run.
+overlapping intervals for most comparisons, so we followed the plan and added two seeds to every run. During
+a final review, `scripts/tournament.py` turned out to hang on macOS and Windows (it lacked a `__main__`
+guard for multiprocessing); we fixed it and re-ran the whole study, including the tournaments and figures,
+on macOS.
 
 # 7. Responsible AI and disclosure
 
@@ -235,14 +264,17 @@ not to self-play in general.
 **AI-use disclosure.** We used Claude (Anthropic) as a coding and writing assistant: to scaffold the
 training and evaluation code, debug it, generate plotting code, and draft parts of this report. We
 reviewed all generated code, ran every experiment, checked the numbers in this report against the CSV
-files in `results/eval/`, and take responsibility for the content.
+files in `results/eval/`, and take responsibility for the content. A later review pass, also with Claude
+(Claude Code), audited the repository, added tests (`tests/`), fixed the tournament script, regenerated the
+results and added the paired-difference, final-versus-flee and loss figures; its notes are in `docs/review/`.
 
 **Credits.** Environment: MPE2 / PettingZoo (Farama Foundation). PPO structure follows CleanRL's
 single-file `ppo.py` (Huang et al., MIT licence). Libraries: PyTorch, NumPy, pandas, Matplotlib, imageio.
 
 # Reproducibility
 
-Everything in this report can be regenerated from the repository with the commands in `README.md`.
+Everything in this report can be regenerated from the repository with the commands in `README.md`; the
+tests run with `python -m pytest tests`.
 Hyperparameters are in `configs/base.yaml`; raw per-match results are in `results/eval/*.csv`; per-update
 training logs are in `results/runs/*/train_log.csv`.
 
@@ -257,3 +289,10 @@ it shows the phase-by-phase dynamics.](../results/figures/training_curves.png)
 
 ![Tournament for run B, seed 0.](../results/figures/tournament_B_latest_s0.png){ width=60% }
 
+# Appendix C: training losses
+
+![Value loss (log scale) and policy loss for each role and setup, mean over 5 seeds, with the evader speed
+ramp shaded.](../results/figures/loss_curves.png)
+
+Policy loss is close to zero by construction (advantages are normalised) and reaches zero at the end because
+the learning rate decays to zero, so it is not evidence of convergence.

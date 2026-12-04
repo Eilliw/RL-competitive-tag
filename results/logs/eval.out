@@ -1,3 +1,7 @@
-wrote /home/claude/cat-and-mouse/results/eval/heldout.csv (192 rows)
-wrote /home/claude/cat-and-mouse/results/eval/forgetting.csv (174 rows)
-wrote /home/claude/cat-and-mouse/results/eval/curves.csv (192 rows)
+wrote results/eval/baselines.csv (4 rows)
+  tagger_spec evader_spec  tag_rate  tag_ci_lo  tag_ci_hi
+0      random      random     0.180   0.132946   0.239116
+1      random        flee     0.025   0.010725   0.057179
+2      greedy      random     1.000   0.981154   1.000000
+3      greedy        flee     0.370   0.306125   0.438775
+wrote results/eval/curves.csv (320 rows)

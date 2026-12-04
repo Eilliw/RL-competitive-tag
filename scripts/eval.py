@@ -44,7 +44,7 @@ def n_gens(d):
 
 def save(rows, name):
     os.makedirs(OUT, exist_ok=True)
-    df = pd.DataFrame(rows)
+    df = _path.relativize(pd.DataFrame(rows))
     p = os.path.join(OUT, name)
     df.to_csv(p, index=False)
     print(f"wrote {p} ({len(df)} rows)")
