@@ -306,6 +306,45 @@ def fig_final_vs_flee():
     save(fig, "final_vs_flee.png")
 
 
+def fig_by_opponent():
+    """Self-play vs fixed-opponent training, split by who the final tagger plays against."""
+    p = os.path.join(EV, "heldout.csv")
+    if not os.path.exists(p):
+        return
+    h = pd.read_csv(p)
+    d = h[h.role == "tagger"].copy()
+    d["kind"] = d.opponent.where(d.opponent.isin(["random", "flee"]), "learned")
+    ps = d.groupby(["run", "seed", "kind"]).tag_rate.mean().reset_index()
+    ps.to_csv(os.path.join(EV, "summary_by_opponent.csv"), index=False)
+    panels = [("flee", "scripted flee evader\n(the training target of A)"), ("random", "random evader"),
+              ("learned", "learned evaders\n(final agents of other seeds)")]
+    fig, axes = plt.subplots(1, 3, figsize=(10.5, 4.3), sharey=True)
+    for ax, (kind, title) in zip(axes, panels):
+        ref = ps[(ps.run == "scripted") & (ps.kind == kind)].tag_rate.mean()
+        ax.axhline(ref, color=INK2, ls="--", lw=1, zorder=1)
+        top = ref > 0.9  # label under the line when it sits at the top, so it clears the mean numbers
+        ax.text(-0.55 if top else 2.45, ref - 0.03 if top else ref + 0.02, f"scripted greedy = {ref:.2f}",
+                ha="left" if top else "right", va="top" if top else "bottom", fontsize=7.5, color=INK2,
+                bbox=dict(fc="white", ec="none", alpha=0.85, pad=1))
+        for i, run in enumerate(RUNS):
+            v = ps[(ps.run == run) & (ps.kind == kind)].sort_values("seed").tag_rate
+            ax.scatter(i + np.linspace(-0.16, 0.16, len(v)), v, s=55, color=COLOR[run], marker=MARK[run],
+                       edgecolor="white", linewidth=1.2, zorder=3)
+            ax.hlines(v.mean(), i - 0.3, i + 0.3, color=INK, lw=2, zorder=2)
+            ax.text(i, 1.02, f"{v.mean():.2f}", ha="center", va="bottom", fontsize=9, color=INK)
+        ax.set_xticks(range(len(RUNS)), ["A\nfixed", "B\nlatest", "C\nleague"], fontsize=9)
+        ax.set_xlim(-0.6, 2.5)
+        ax.set_ylim(0, 1.12)
+        ax.set_title(title, fontsize=9.5, color=INK)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("tag rate of the final tagger")
+    fig.suptitle("Does training by self-play give a better tagger than training against the flee evader?\n"
+                 "Final tagger of each setup, split by opponent (dots = seeds, bar = mean, number = mean)",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    save(fig, "by_opponent.png")
+
+
 def fig_loss():
     """Training losses per role: value loss (log scale) and PPO policy loss, mean over seeds with 95% CI bands."""
     logs = []
@@ -363,4 +402,5 @@ if __name__ == "__main__":
     fig_tournament()
     fig_paired_diff()
     fig_final_vs_flee()
+    fig_by_opponent()
     fig_loss()

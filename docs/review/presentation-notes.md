@@ -1,6 +1,6 @@
 # Notes for the presentation plan (Dec 4)
 
-**Data source for every slide: `results/`** (15 runs: setups A, B, C × seeds 0–4, trained on macOS; evaluations, figures and GIFs regenerated from them). Every number below comes from `results/eval/*.csv`. **`REPORT/report.md` / `report.pdf` quote an earlier run of the same experiment and were deliberately not edited, so their numbers differ from `results/`. Do not copy numbers from the report onto slides** (section 4 lists the sentences that disagree).
+**Data source for every slide: `results/`** (15 runs: setups A, B, C × seeds 0–4, trained on macOS; evaluations, figures and GIFs regenerated from them). Every number below comes from `results/eval/*.csv`, and `REPORT/report.md`, `REPORT/report.pdf` and the README quote the same numbers (`docs/review/check_report_numbers.py` checks them).
 
 Setups: **A** = trained against a fixed scripted opponent; **B** = self-play against the newest opponent only; **C** = self-play with a league (80% newest, 20% older checkpoints). "Flee" = the scripted evader, "greedy" = the scripted tagger.
 
@@ -35,24 +35,18 @@ Setups: **A** = trained against a fixed scripted opponent; **B** = self-play aga
 - **Bug found and fixed (commit `8522bcb`):** `scripts/tournament.py` hung on macOS/Windows because it lacked a `__main__` guard. Do not run it live from an unfixed checkout on a Mac. Tests now cover it (`tests/test_script_imports.py`).
 - **Deck vs implementation, to mention honestly:** the evader boundary penalty is a reward term not on slide 4; the tournament is run for one seed per setup; logging is aggregate only (no raw observations/actions stored).
 - **Environment asymmetry:** the evader cannot see the tagger's velocity (6-d vs 8-d observation) and only the evader is penalised for leaving the arena. It is the likely reason the evader is the weaker role; not tested.
-- **`REPORT/report.pdf` cannot be rebuilt cleanly on this Mac** (fonts lack ≤ ≈ → ≥ ∈). If anyone edits the report, rebuild the PDF on a machine with proper fonts.
+- **Rebuilding `REPORT/report.pdf` on a Mac:** `cd REPORT && pandoc report.md -o report.pdf --pdf-engine=xelatex -V mainfont="Arial Unicode MS" -V mainfontoptions="BoldFont=Arial Bold,ItalicFont=Arial Italic,BoldItalicFont=Arial Bold Italic"` (the default font lacks ≤ ≈ → ≥ ∈).
 - **Tests:** 13 pass (`.venv/bin/python -m pytest tests -v`).
 
-## 4. Report sentences that disagree with `results/` (do not reuse)
+## 4. Report and README
 
-| Report says | `results/` says |
-|---|---|
-| §5.3 held-out table: tagger 0.51 / 0.80 / 0.79, evader 0.35 / 0.36 / 0.30, scripted evader 0.58 | tagger 0.47 / 0.81 / 0.86, evader 0.28 / 0.31 / 0.34, scripted evader 0.68 |
-| "the league helps robustness"; "C taggers mostly hold (0.93 → 0.74)" | C vs flee: peak 0.97, generation 10: 0.31; C−B vs flee −0.03 ± 0.54 |
-| "A improves only slowly ... ends below greedy (0.28)" | A ends at 0.37 (equal to greedy); one seed reached 1.00 |
-| §5.5 tournament numbers (T3 beats E5–E10 at 0.89–0.98; T6–T10 only 0.41–0.66 vs E3; T1 mean 0.50) | run C seed 0: T7–T10 ≥ 0.88 vs every evader; T1 row mean 0.57 |
-| §5.4 forgetting: final taggers 0.94 (B), 0.93 (C) | 0.93 (B), 0.95 (C) |
-| §4 "a full run takes 4–8 minutes" | about 3 min on this Mac (8 in parallel) |
+`REPORT/report.md` (and the rebuilt `report.pdf`) and the README were rewritten to match `results/`, so slide numbers and report numbers agree. The report still uses the labels Q1, Q2, Q3 (the pitch deck's names); on slides say "self-play vs fixed", "league vs latest-only", "generation vs generation".
 
 ## 5. Assets in `results/figures/`
 
 | File | Use |
 |---|---|
+| `by_opponent.png` | Directly answers "does self-play give a better tagger than training against the flee evader?": final tagger of A, B, C split by flee / random / learned opponents, per-seed dots |
 | `paired_differences.png` | The one-slide summary of "does self-play help / does the league help": two panels (all opponents, flee only), per-seed circles show the spread |
 | `final_vs_flee.png` | The honest picture for the league: one dot per seed against the flee evader |
 | `loss_curves.png` | Training health. Value loss (log scale) falls then plateaus; policy loss is near 0 by construction (advantages are normalised) and goes to 0 because the learning rate decays to 0, so it is **not** evidence of convergence |

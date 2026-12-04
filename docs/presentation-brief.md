@@ -40,7 +40,7 @@ Build a **PowerPoint deck (.pptx, 16:9)** for the CSCI 4922/5922 final project p
 | 1 | Cat and Mouse | Title, subtitle "Co-evolving pursuit and evasion agents through self-play", names, course, date, "Simple Tag arena (MPE2)", tagger and evader icons | `demo.gif` first frame or small still |
 | 2 | The game | Rules, 5 actions, observation sizes, rewards, 200-step cap, curriculum. Reuse pitch slides 2 and 4 wording | none, or diagram |
 | 3 | How the agents train | The generation loop (tagger vs frozen evader, then evader vs frozen tagger, save, repeat) and the three setups A / B / C. One diagram | build as shapes |
-| 4 | Does self-play beat a fixed opponent? | The three research-question-1 numbers from section 4 and the figure | `paired_differences.png`; backup `q1_q2_heldout.png` |
+| 4 | Does self-play beat a fixed opponent? | The tag-rate numbers by opponent type from section 4 and the figure | `by_opponent.png` (main); backups `paired_differences.png`, `q1_q2_heldout.png` |
 | 5 | Does a league help? | Research-question-2 numbers and the figure | `final_vs_flee.png` |
 | 6 | Generation vs generation | The tournament heatmap, labelled "one seed (run C, seed 0)"; one-line explanation of how to read it (rows = tagger generation, columns = evader generation, darker = higher tag rate) | `tournament_C_league_s0.png` |
 | 7 | Behaviour and training | Short clip(s) of agents plus the training-loss chart | `demo.gif`, `generations/C_s0_gen{1,3,5,7,10}.gif`, `loss_curves.png` |
@@ -68,6 +68,8 @@ Optional backup slides after slide 8 (title them "Backup"): `learning_curves.png
 | B − A | +0.34 ± 0.27 | −0.03 ± 0.52 |
 | C − A | +0.39 ± 0.34 | −0.06 ± 0.68 |
 | C − B | +0.04 ± 0.11 | −0.03 ± 0.54 |
+
+**Final tagger tag rate by opponent type** (what `by_opponent.png` plots; mean over 5 seeds, per-seed dots in the figure): against the flee evader A 0.37, B 0.34, C 0.31; against the random evader A 0.32, B 0.73, C 0.70; against learned evaders (final agents of other seeds) A 0.49, B 0.86, C 0.92. Scripted greedy tagger for reference: 0.37 vs flee, 1.00 vs random, 0.23 vs the same learned evaders.
 
 **Final tagger vs the flee evader, per seed (0–4)** (what `final_vs_flee.png` plots): A 0.14, 0.16, 0.32, 0.24, 1.00 (mean 0.37); B 0.44, 0.53, 0.24, 0.20, 0.32 (mean 0.34); C 0.08, 0.17, 0.36, 0.84, 0.08 (mean 0.31). Greedy tagger vs flee for reference: 0.37.
 
@@ -98,7 +100,7 @@ Optional backup slides after slide 8 (title them "Backup"): `learning_curves.png
 
 ## 7. Files to attach
 
-From `results/figures/`: `paired_differences.png`, `final_vs_flee.png`, `tournament_C_league_s0.png`, `loss_curves.png`, `demo.gif`, `generations/C_s0_gen1.gif`, `C_s0_gen3.gif`, `C_s0_gen5.gif`, `C_s0_gen7.gif`, `C_s0_gen10.gif`; backups: `q1_q2_heldout.png`, `learning_curves.png`, `forgetting.png`, `training_curves.png`, `tournament_B_latest_s0.png`, `demo_vs_flee.gif`.
+From `results/figures/`: `by_opponent.png`, `paired_differences.png`, `final_vs_flee.png`, `tournament_C_league_s0.png`, `loss_curves.png`, `demo.gif`, `generations/C_s0_gen1.gif`, `C_s0_gen3.gif`, `C_s0_gen5.gif`, `C_s0_gen7.gif`, `C_s0_gen10.gif`; backups: `q1_q2_heldout.png`, `learning_curves.png`, `forgetting.png`, `training_curves.png`, `tournament_B_latest_s0.png`, `demo_vs_flee.gif`.
 Also: `Cat_and_Mouse_Pitch.pptx` (style and slides 2 and 4 wording), and optionally `REPORT/report.pdf` for background.
 
 Note on the GIFs: PowerPoint plays an inserted GIF only in slideshow mode. If the clip cannot be embedded, show its still and add `[TODO: play results/figures/demo.gif]` in the speaker notes.
