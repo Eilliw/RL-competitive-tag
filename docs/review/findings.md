@@ -1,5 +1,7 @@
 # Review findings
 
+> **Important (added after the results were regenerated, commit `HEAD` of this branch):** `results/`, `tagger_final.pt` and `evader_final.pt` now hold data regenerated on macOS (identical to the "replicate" numbers below). **`REPORT/report.md`, `REPORT/report.pdf` and the figures embedded in the PDF still quote the teammate's original run**, so the report and `results/` now disagree (24 of the 33 checks in `check_report_numbers.py` fail by design). The original files are at commit `7e47eca` (for example `git show 7e47eca:results/eval/heldout.csv`). For slides, use ONE dataset consistently: either the original figures/numbers with the caveats below, or the regenerated ones, never a mix.
+
 Severity: **High** = the code is wrong or a headline claim is false; **Medium** = a claim is stronger than the evidence, or a result did not reproduce; **Low** = wording, docs, cosmetic.
 One High (finding 10, tournament script on macOS/Windows; **fixed** in commit `8522bcb`, no result was wrong). Three Medium (11, 12 and the replicate verdict below): claims in the report that an independent replicate does not support. Per the user's instruction the report itself is **not** being changed; see `presentation-notes.md` for how to word the slides.
 
