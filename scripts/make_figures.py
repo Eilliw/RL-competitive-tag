@@ -174,7 +174,7 @@ def fig_heldout():
         ax.set_ylim(0, 1.05)
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("score (higher = better for that role)")
-    fig.suptitle(y=1.02, t="Held-out evaluation (pool = scripted + other-seed finals; mean ± 95% CI over seeds; dots = individual seeds)",
+    fig.suptitle(y=1.02, t="Q1/Q2 · held-out evaluation (pool = scripted + other-seed finals; mean ± 95% CI over seeds; dots = individual seeds)",
                  x=0.01, ha="left", color=INK)
     save(fig, "q1_q2_heldout.png")
 
@@ -224,7 +224,7 @@ def fig_tournament():
         ax.grid(False)
         cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
         cb.set_label("tag rate (tagger wins)")
-        ax.set_title(f"Tournament, {name} (200 episodes per cell)", loc="left", color=INK, fontsize=10)
+        ax.set_title(f"Q3 · tournament, {name} (200 eps/cell)", loc="left", color=INK, fontsize=10)
         save(fig, f"tournament_{name}.png")
 
 
@@ -245,41 +245,32 @@ def paired_tagger(path):
 
 
 def fig_paired_diff():
-    """Forest plot: paired difference between runs, regenerated results vs the original run (results/eval/original)."""
-    cur_p, orig_p = os.path.join(EV, "heldout.csv"), os.path.join(EV, "original", "heldout.csv")
-    if not os.path.exists(cur_p):
+    """Forest plot: paired difference in tagger tag rate between training setups, for two opponent pools."""
+    p = os.path.join(EV, "heldout.csv")
+    if not os.path.exists(p):
         return
-    data = [("Regenerated (this repo's results/)", paired_tagger(cur_p), True)]
-    if os.path.exists(orig_p):
-        data.insert(0, ("Original run (teammate's, Linux)", paired_tagger(orig_p), False))
-    rows = [{"dataset": n, "pool": pool, "comparison": f"{a} - {b}", "mean_diff": m, "ci95": h, "seeds": len(v)}
-            for n, dd, _ in data for pool, cs in dd.items() for (a, b), (m, h, v) in cs.items()]
+    data = paired_tagger(p)
+    rows = [{"pool": pool, "comparison": f"{a} - {b}", "mean_diff": m, "ci95": h, "seeds": len(v)}
+            for pool, cs in data.items() for (a, b), (m, h, v) in cs.items()]
     pd.DataFrame(rows).to_csv(os.path.join(EV, "summary_paired_pools.csv"), index=False)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), sharex=True, sharey=True)
     ys = np.arange(len(COMPARES))[::-1]  # first comparison on top
     for ax, pool, title in zip(axes, ["all", "flee"], ["All held-out opponents", "Flee evader only"]):
         ax.axvline(0, color=INK2, lw=1, zorder=1)
-        for k, (name, dd, filled) in enumerate(data):
-            off = (0.2 if k == 0 else -0.2) if len(data) == 2 else 0
-            for y, (a, b, _) in zip(ys, COMPARES):
-                m, h, _v = dd[pool][(a, b)]
-                col = INK if filled else "#8a8a8a"
-                ax.plot([m - h, m + h], [y + off] * 2, color=col, lw=2, solid_capstyle="round", zorder=2)
-                ax.plot(m, y + off, "o", ms=9, mfc=col if filled else "white", mec=col, mew=2, zorder=3, label=name)
-                ax.text(m, y + off + (0.13 if off >= 0 else -0.13), f"{m:+.2f}", ha="center",
-                        va="bottom" if off >= 0 else "top", fontsize=8.5, color=INK if filled else INK2)
+        for y, (a, b, _) in zip(ys, COMPARES):
+            m, h, v = data[pool][(a, b)]
+            ax.plot(v, [y] * len(v), "o", ms=5, mfc="white", mec="#8a8a8a", mew=1, zorder=2.5)  # individual seeds
+            ax.plot([m - h, m + h], [y, y], color=INK, lw=2, solid_capstyle="round", zorder=2)
+            ax.plot(m, y, "o", ms=9, color=INK, mec="white", mew=1.5, zorder=3)
+            ax.text(m, y + 0.16, f"{m:+.2f}", ha="center", va="bottom", fontsize=9, color=INK)
         ax.set_yticks(ys, [c[2] for c in COMPARES])
-        ax.set_ylim(-0.7, len(COMPARES) - 0.3)
+        ax.set_ylim(-0.6, len(COMPARES) - 0.4)
         ax.set_xlim(-1.0, 1.0)
         ax.set_xticks([-1, -0.5, 0, 0.5, 1], ["−1", "−0.5", "0", "+0.5", "+1"])
         ax.set_title(title, loc="left", color=INK, fontsize=10)
         ax.set_xlabel("difference in tag rate (positive = first run better)")
         ax.grid(axis="y", visible=False)
-    h_, l_ = axes[0].get_legend_handles_labels()
-    uniq = dict(zip(l_, h_))
-    fig.legend(list(uniq.values()), list(uniq.keys()), loc="lower center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, -0.1))
-    fig.suptitle(y=1.02, t="Paired difference in tagger tag rate between training setups (mean ± 95% CI over 5 seeds)",
-                 x=0.01, ha="left", color=INK)
+    fig.suptitle(y=1.03, t="Paired difference in tagger tag rate (dot = mean ± 95% CI; circles = individual seeds)", x=0.01, ha="left", color=INK)
     save(fig, "paired_differences.png")
 
 
