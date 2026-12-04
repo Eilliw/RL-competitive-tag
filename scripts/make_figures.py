@@ -101,13 +101,15 @@ def fig_learning_curves():
             a = agg_seeds(d[d.run == run], ["gen"], "score").sort_values("gen")
             if a.empty:
                 continue
-            ax.errorbar(a.gen, a["mean"], yerr=clip_err(a["mean"], a["ci"]), color=COLOR[run], marker=MARK[run], ms=5, lw=2,
-                        capsize=2, label=LABEL[run])
+            ax.plot(a.gen, a["mean"], color=COLOR[run], marker=MARK[run], ms=5, lw=2, label=LABEL[run])
+            ax.fill_between(a.gen, np.clip(a["mean"] - a["ci"], 0, 1), np.clip(a["mean"] + a["ci"], 0, 1),
+                            color=COLOR[run], alpha=0.12, lw=0)
         if base is not None:
             b = base[(base.tagger_spec == "greedy") & (base.evader_spec == "flee")].tag_rate.iloc[0]
             ref = b if role == "tagger" else 1 - b
             ax.axhline(ref, color=INK2, ls="--", lw=1)
-            ax.text(0.2, ref + 0.02, f"greedy vs flee = {ref:.2f}", color=INK2, fontsize=8)
+            ax.text(0.2, ref + 0.02, f"greedy vs flee = {ref:.2f}", color=INK2, fontsize=8, zorder=5,
+                    bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5))
         ax.set_xlabel("generation")
         ax.set_ylim(-0.02, 1.02)
         ax.set_title("tagger checkpoints vs. flee-evader (tag rate)" if role == "tagger"
@@ -158,8 +160,13 @@ def fig_heldout():
                                ["Taggers: mean tag rate vs. held-out evaders", "Evaders: mean survival rate vs. held-out taggers"]):
         s = summ[summ.role == role].set_index("run").reindex(order).dropna(subset=["score_mean"])
         x = np.arange(len(s))
-        ax.bar(x, s.score_mean, width=0.6, color=[COLOR[r] for r in s.index], edgecolor="white", linewidth=2)
-        ax.errorbar(x, s.score_mean, yerr=clip_err(s.score_mean, s.score_ci95), fmt="none", ecolor=INK, capsize=4, lw=1.2)
+        ax.bar(x, s.score_mean, width=0.6, color=[COLOR[r] for r in s.index], edgecolor="white", linewidth=2, alpha=0.9)
+        ax.errorbar(x, s.score_mean, yerr=clip_err(s.score_mean, s.score_ci95), fmt="none", ecolor=INK, capsize=0, lw=1.6,
+                    zorder=3)
+        for xi, r in enumerate(s.index):  # individual seeds, spread horizontally so none are hidden
+            v = per_seed[(per_seed.run == r) & (per_seed.role == role)].sort_values("seed").score.values
+            ax.scatter(xi + np.linspace(-0.14, 0.14, len(v)), v, s=22, facecolor="white", edgecolor=INK, linewidth=0.8,
+                       zorder=4)
         for xi, (m, h) in enumerate(zip(s.score_mean, s.score_ci95)):
             ax.text(xi + 0.33, m + 0.01, f"{m:.2f}", ha="left", va="bottom", color=INK, fontsize=9)
         ax.set_xticks(x, [LABEL[r].replace(" · ", "\n").replace(" (", "\n(").replace(" + ", "\n+ ") for r in s.index], fontsize=8)
@@ -167,7 +174,7 @@ def fig_heldout():
         ax.set_ylim(0, 1.05)
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("score (higher = better for that role)")
-    fig.suptitle(y=1.02, t="Q1/Q2 · held-out evaluation (pool = scripted + other-seed finals; mean ± 95% CI over seeds)",
+    fig.suptitle(y=1.02, t="Q1/Q2 · held-out evaluation (pool = scripted + other-seed finals; mean ± 95% CI over seeds; dots = individual seeds)",
                  x=0.01, ha="left", color=INK)
     save(fig, "q1_q2_heldout.png")
 
@@ -184,8 +191,9 @@ def fig_forgetting():
     for ax, role in zip(axes, ["tagger", "evader"]):
         for run in ["B_latest", "C_league"]:
             a = summ[(summ.run == run) & (summ.role == role)].sort_values("opp_gen")
-            ax.errorbar(a.opp_gen, a["mean"], yerr=clip_err(a["mean"], a["ci"]), color=COLOR[run], marker=MARK[run], ms=5, lw=2,
-                        capsize=2, label=LABEL[run])
+            ax.plot(a.opp_gen, a["mean"], color=COLOR[run], marker=MARK[run], ms=5, lw=2, label=LABEL[run])
+            ax.fill_between(a.opp_gen, np.clip(a["mean"] - a["ci"], 0, 1), np.clip(a["mean"] + a["ci"], 0, 1),
+                            color=COLOR[run], alpha=0.12, lw=0)
         ax.set_xlabel("opponent generation")
         ax.set_ylim(-0.02, 1.02)
         ax.set_title(f"final {role} vs. own earlier {'evaders' if role == 'tagger' else 'taggers'}", loc="left",
