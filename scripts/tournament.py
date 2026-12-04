@@ -30,7 +30,7 @@ def main() -> None:
     jobs = [{"t_gen": i, "e_gen": j, "tagger_spec": ck("tagger", i), "evader_spec": ck("evader", j),
              "episodes": a.episodes} for i in gens for j in gens]
     print(f"{len(jobs)} pairings x {a.episodes} episodes")
-    df = pd.DataFrame(run_jobs(jobs, a.workers))
+    df = _path.relativize(pd.DataFrame(run_jobs(jobs, a.workers)))
     out = os.path.join(_path.ROOT, "results", "eval", f"tournament_{os.path.basename(a.run.rstrip('/'))}.csv")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     df.to_csv(out, index=False)

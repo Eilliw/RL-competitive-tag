@@ -1,4 +1,4 @@
-training A_fixed seed=2 -> /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/runs/A_fixed_s2
+training A_fixed seed=2 -> results/runs/A_fixed_s2
 [gen  1] tagger speed=0.70 train_tag_rate=0.040 steps=102400 t=13s
 [gen  1] evader speed=0.70 train_tag_rate=0.363 steps=204800 t=25s
 [gen  2] tagger speed=0.85 train_tag_rate=0.043 steps=307200 t=38s

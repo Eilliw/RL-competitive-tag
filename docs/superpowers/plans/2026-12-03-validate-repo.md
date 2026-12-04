@@ -16,8 +16,8 @@
 - **Never modify** the teammate's files: `catmouse/`, `scripts/`, `configs/`, `results/`, `REPORT/`, `README.md`, `*.pt`. If you find a bug, **record it in `docs/review/findings.md` and keep going. Do not fix it.**
 - **Never overwrite `results/`.** `scripts/eval.py`, `scripts/tournament.py` and `scripts/make_figures.py` write to `results/eval` / `results/figures` relative to the script's own folder. That is why the rerun happens in a copy (Task 3).
 - **Do not `git commit`, `git add` or `git push`.** The user has not asked for commits. Leave new files untracked.
-- Use this Python for everything: `/Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/.venv/bin/python` (written `.venv/bin/python` below; always run commands from the repo root `/Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag`).
-- Scratch dir (use it for all temp files, never `/tmp`): `/private/tmp/claude-501/-Users-wchuter-Documents-Code-CSCI-csci-4922-RL-competitive-tag/7131c6ec-5d96-4889-b561-b4d43310788a/scratchpad` (written `$S` below; **expand it to the full path in every command**, shell variables do not persist between calls).
+- Use this Python for everything: `<repo>/.venv/bin/python` (written `.venv/bin/python` below; always run commands from the repo root `<repo>`).
+- Scratch dir (use it for all temp files, never `/tmp`): `/private/tmp/claude-501/-<project>/7131c6ec-5d96-4889-b561-b4d43310788a/scratchpad` (written `$S` below; **expand it to the full path in every command**, shell variables do not persist between calls).
 - Pitch-deck facts to hold the repo to (exact values): 1 tagger vs 1 evader, no obstacles; 5 actions; match ends on tag or 200 steps; rewards tag +10/−10, step −0.01 tagger / +0.01 evader; evader starts slower (curriculum); small MLP per role, PPO, PyTorch; league mixes current and older opponents; Q1 fixed-scripted vs improving opponent; Q2 latest-only vs sampled older checkpoints; Q3 round-robin of every tagger vs every evader; metrics: tag success rate, time to capture, evader survival time, win rate vs earlier generations; deliverables: two trained policies, pipeline + checkpoints, learning curves + tournament heatmap, PDF report, README.
 
 ## Review Focus
@@ -123,7 +123,7 @@ Expected: no output. Verify: `ls $S/rerun` prints `catmouse configs results scri
 - [ ] **Step 2: Launch the three trainings in parallel, in the background** (use the Bash tool with `run_in_background: true`; do not poll, you will be notified when it exits):
 
 ```bash
-cd $S/rerun && for c in A_fixed B_latest C_league; do /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/.venv/bin/python scripts/train.py --config configs/$c.yaml --seed 0 > train_$c.log 2>&1 & done; wait
+cd $S/rerun && for c in A_fixed B_latest C_league; do <repo>/.venv/bin/python scripts/train.py --config configs/$c.yaml --seed 0 > train_$c.log 2>&1 & done; wait
 ```
 Same configs, seed 0, 10 generations each, about 10 min (committed runs took 8–10 min each).
 
@@ -210,7 +210,7 @@ Expected: directories `A_fixed_s0 B_latest_s0 C_league_s0`; each log ends with a
 
 - [ ] **Step 2: Run the evaluations inside the copy** (from `$S/rerun`, using the main venv python; these write to `$S/rerun/results/eval`, not the repo):
 ```
-cd $S/rerun && PY=/Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/.venv/bin/python
+cd $S/rerun && PY=<repo>/.venv/bin/python
 $PY scripts/eval.py curves --episodes 100
 $PY scripts/eval.py heldout
 $PY scripts/eval.py forgetting

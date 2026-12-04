@@ -81,7 +81,7 @@ Optional backup slides after slide 8 (title them "Backup"): `learning_curves.png
 
 **Delivered agents** (`tagger_final.pt`, `evader_final.pt` = run C, seed 0, final generation): tagger vs its own evader: tag rate 0.99, time to capture 28.4, survival time 30.1. The same tagger vs flee: 0.085; vs random: 0.635.
 
-**Run cost:** about 3 minutes per run on a laptop CPU; 15 runs about 10 minutes on 8 cores. 13 automated tests pass.
+**Run cost:** about 3 minutes per run on a laptop CPU; 15 runs about 10 minutes on 8 cores. 15 automated tests pass.
 
 ## 5. Statements for the limitations slide (copy as written)
 

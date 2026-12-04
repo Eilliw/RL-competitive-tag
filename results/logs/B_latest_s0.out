@@ -1,4 +1,4 @@
-training B_latest seed=0 -> /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/runs/B_latest_s0
+training B_latest seed=0 -> results/runs/B_latest_s0
 [gen  1] tagger speed=0.70 train_tag_rate=0.886 steps=102400 t=14s
 [gen  1] evader speed=0.70 train_tag_rate=0.915 steps=204800 t=26s
 [gen  2] tagger speed=0.85 train_tag_rate=1.000 steps=307200 t=40s

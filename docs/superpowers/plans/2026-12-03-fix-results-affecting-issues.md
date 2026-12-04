@@ -36,8 +36,8 @@ No code bug was found that changes a committed number. State that plainly in the
 - Work on the **current branch** `review/wmachine-and-presentation`. **Never commit to `main`. Never push.** Check with `git branch --show-current` before every commit.
 - Commit with explicit paths only (never `git add -A` / `git add .`). **Do not commit** `Cat_and_Mouse_Pitch.pdf` or `docs/pitch-analysis.md` (not ours; the user decides).
 - **Never modify** anything under `results/`, `configs/`, `catmouse/`, `README.md`, `*.pt`. Files you may modify: `scripts/tournament.py`, `REPORT/report.md`, `REPORT/report.pdf` (gated, Task 5), `docs/review/*`, `tests/*`.
-- Run everything from the repo root `/Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag` with `.venv/bin/python`; use absolute paths when changing directory, and `cd` back after.
-- Scratch dir for all temp files: `/private/tmp/claude-501/-Users-wchuter-Documents-Code-CSCI-csci-4922-RL-competitive-tag/7131c6ec-5d96-4889-b561-b4d43310788a/scratchpad` (written `$S`; **expand to the full path in every command**). Do not use `rm -rf`; it is permission-denied here. Use fresh directory names instead.
+- Run everything from the repo root `<repo>` with `.venv/bin/python`; use absolute paths when changing directory, and `cd` back after.
+- Scratch dir for all temp files: `/private/tmp/claude-501/-<project>/7131c6ec-5d96-4889-b561-b4d43310788a/scratchpad` (written `$S`; **expand to the full path in every command**). Do not use `rm -rf`; it is permission-denied here. Use fresh directory names instead.
 - `scripts/eval.py`, `scripts/tournament.py`, `scripts/make_figures.py` write into `results/` **next to the script**. Never run them from the repo for the rerun; only run the copy in `$S/replicate`.
 - Report wording rule: every number you write into the report must come from a command output in this plan.
 
@@ -116,7 +116,7 @@ Expected: `catmouse configs results scripts`. Then verify the fix is in the copy
 - [ ] **Step 2: Launch all 15 runs, 8 in parallel, in the background** (Bash tool with `run_in_background: true`; you will be notified; do not poll). Expect about 8–10 min total (one run took 2.6–3.0 min with 3 in parallel on this Mac):
 
 ```bash
-cd $S/replicate && for s in 0 1 2 3 4; do for c in A_fixed B_latest C_league; do echo "$c $s"; done; done | xargs -P 8 -L 1 sh -c '/Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/.venv/bin/python scripts/train.py --config configs/$0.yaml --seed $1 > train_$0_s$1.log 2>&1'
+cd $S/replicate && for s in 0 1 2 3 4; do for c in A_fixed B_latest C_league; do echo "$c $s"; done; done | xargs -P 8 -L 1 sh -c '<repo>/.venv/bin/python scripts/train.py --config configs/$0.yaml --seed $1 > train_$0_s$1.log 2>&1'
 ```
 
 - [ ] **Step 3: Continue with Task 3 while this runs.**
@@ -170,7 +170,7 @@ Expected: last lines `ALL CHECKS PASSED` and `exit=0` (it printed `FAILED:` befo
 Run: `ls $S/replicate/results/runs | wc -l; grep -il traceback $S/replicate/train_*.log | wc -l; tail -qn 1 $S/replicate/train_*.log | grep -c "gen 10"`
 Expected: `15`, `0`, `15`. Anything else: stop and report the failing log.
 
-- [ ] **Step 2: Run the full evaluation pipeline inside the copy** (these write to `$S/replicate/results`, not the repo). From `$S/replicate`, with `PY=/Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/.venv/bin/python`:
+- [ ] **Step 2: Run the full evaluation pipeline inside the copy** (these write to `$S/replicate/results`, not the repo). From `$S/replicate`, with `PY=<repo>/.venv/bin/python`:
 ```
 $PY scripts/eval.py baselines
 $PY scripts/eval.py curves
@@ -219,7 +219,7 @@ Expected: `ALL DIRECTIONAL CHECKS PASSED` for most seeds. A `FAIL` line is a *fi
 Run: `.venv/bin/python docs/review/check_report_numbers.py | tail -1`
 Expected: `ALL CHECKS PASSED`.
 
-- [ ] **Step 5: Gated PDF rebuild.** Build to scratch first: `cd /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/REPORT && pandoc report.md -o $S/report_new.pdf --pdf-engine=xelatex; cd ..`. Then count broken glyphs: `pdftotext $S/report_new.pdf - | grep -c "�"`.
+- [ ] **Step 5: Gated PDF rebuild.** Build to scratch first: `cd <repo>/REPORT && pandoc report.md -o $S/report_new.pdf --pdf-engine=xelatex; cd ..`. Then count broken glyphs: `pdftotext $S/report_new.pdf - | grep -c "�"`.
   - If the count is `0`: `cp $S/report_new.pdf REPORT/report.pdf`, and check `pdfinfo REPORT/report.pdf | grep Pages` is between 9 and 12.
   - If the count is **not 0** (expected on this Mac: the default font has no ≤ ≈ → ≥ ∈; the committed PDF was built elsewhere and has 0): **do not replace `REPORT/report.pdf`.** Record in `findings.md` as a new finding: "`REPORT/report.pdf` is out of date relative to `REPORT/report.md` (§5.2, §5.3, §5.5, §6); rebuild with `cd REPORT && pandoc report.md -o report.pdf --pdf-engine=xelatex` on a machine whose LaTeX fonts include ≤ ≈ → ≥ ∈ (the teammate's Linux setup produced a clean one)." Tell the user in the final message that **the PDF must be rebuilt before submission**.
 

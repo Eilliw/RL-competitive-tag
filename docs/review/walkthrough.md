@@ -67,7 +67,7 @@ Environment: `uv venv --python 3.13` and `uv pip install -r requirements.txt` on
 
 | Check | Command | Result |
 |---|---|---|
-| Unit and script tests (env, curriculum, league, Wilson CI, determinism, checkpoints, script imports) | `.venv/bin/python -m pytest tests -v` | 13 passed |
+| Unit and script tests (env, curriculum, league, Wilson CI, determinism, checkpoints, script imports) | `.venv/bin/python -m pytest tests -v` | 15 passed |
 | Smoke training | `.venv/bin/python scripts/train.py --config configs/smoke.yaml --seed 0 --out <scratch>` | ran end to end in about 5 s |
 | Full study | `results/` regenerated: 15 training runs, all evaluations, tournaments, figures | about 3 min per run; a second 15-run retrain on this machine matched `results/` |
 | Delivered agents | `scripts/eval.py match --tagger tagger_final.pt --evader evader_final.pt` | tag rate 0.99 (time to capture 28.4); the tagger scores 0.085 vs flee and 0.635 vs random |

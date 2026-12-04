@@ -36,7 +36,7 @@ Setups: **A** = trained against a fixed scripted opponent; **B** = self-play aga
 - **Deck vs implementation, to mention honestly:** the evader boundary penalty is a reward term not on slide 4; the tournament is run for one seed per setup; logging is aggregate only (no raw observations/actions stored).
 - **Environment asymmetry:** the evader cannot see the tagger's velocity (6-d vs 8-d observation) and only the evader is penalised for leaving the arena. It is the likely reason the evader is the weaker role; not tested.
 - **Rebuilding `REPORT/report.pdf` on a Mac:** `cd REPORT && pandoc report.md -o report.pdf --pdf-engine=xelatex -V mainfont="Arial Unicode MS" -V mainfontoptions="BoldFont=Arial Bold,ItalicFont=Arial Italic,BoldItalicFont=Arial Bold Italic"` (the default font lacks ≤ ≈ → ≥ ∈).
-- **Tests:** 13 pass (`.venv/bin/python -m pytest tests -v`).
+- **Tests:** 15 pass (`.venv/bin/python -m pytest tests -v`).
 
 ## 4. Report and README
 

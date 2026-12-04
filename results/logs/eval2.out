@@ -1,2 +1,2 @@
-wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/eval/heldout.csv (560 rows)
-wrote /Users/wchuter/Documents/Code/CSCI/csci-4922/RL-competitive-tag/results/eval/forgetting.csv (290 rows)
+wrote results/eval/heldout.csv (560 rows)
+wrote results/eval/forgetting.csv (290 rows)
