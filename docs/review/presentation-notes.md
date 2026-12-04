@@ -6,26 +6,27 @@
 
 | Claim for the slides | Original 5 seeds | Replicate 5 seeds |
 |---|---|---|
-| **Self-play taggers beat the fixed-opponent tagger (Q1).** Held-out tag rate | A 0.51 · B 0.80 · C 0.79 | A 0.47 · B 0.81 · C 0.86 |
+| **Self-play taggers beat the fixed-opponent tagger (Q1) on the mixed held-out pool** (scripted agents + learned agents from other seeds). Held-out tag rate | A 0.51 · B 0.80 · C 0.79 | A 0.47 · B 0.81 · C 0.86 |
 | Paired gain over A (95% CI excludes 0 in all four) | B−A +0.29 ± 0.15, C−A +0.28 ± 0.21 | B−A +0.34 ± 0.27, C−A +0.39 ± 0.34 |
+| *Qualifier for the row above:* against the **flee evader alone** the Q1 gain did NOT replicate (B−A +0.07 ± 0.51 → −0.03 ± 0.52; C−A +0.48 ± 0.23 → −0.06 ± 0.68). The gain comes from learned opponents, which A never trained against. Say "mixed pool", not "against every opponent". | | |
 | **No overall difference between league (C) and latest-only (B), Q2** | C−B −0.01 ± 0.14 | C−B +0.04 ± 0.11 |
 | **No learned evader matches the scripted flee evader** (survival) | A 0.35 · B 0.36 · C 0.30 vs scripted 0.58 | A 0.28 · B 0.31 · C 0.34 vs scripted 0.68 |
 | **Each tagger generation beats the previous evader ~100%** (tournament diagonal) | T_i vs E_(i−1) ≥ 0.975 (B and C) | ≥ 0.99 (seed 0, B and C) |
 | Self-play taggers reach a high tag rate vs the flee evader around generations 3–4 without ever training on it (peak of the 5-seed mean) | about 0.93 | B 0.87 (gen 4), C 0.97 (gen 3) |
-| Tournament is **not transitive** (rock-paper-scissors across generations) | C seed 0, T3/T4/T5 pattern (see heatmap) | similar swings between about 0.4 and 1.0 for mid generations |
+| Tournament is **not transitive** (rock-paper-scissors across generations). **One seed per run in the original; show it as one seed.** | C seed 0, T3/T4/T5 pattern (see heatmap) | replicate seed 0 shows non-transitivity only among early/middle generations (T1–T6; e.g. T4 vs E4 0.56, T5 vs E5 0.45); T7–T10 score ≥ 0.88 against every evader |
 
 ## 2. Do NOT claim (report wording to avoid, and what to say instead)
 
 | Report says | Problem | Say on the slide instead |
 |---|---|---|
 | §5.3 "Q2 ... **the league helps robustness**" and §5.2 "**C taggers mostly hold (0.93 → 0.74)**" | **Not replicated.** Against the flee evader C−B was +0.41 ± 0.51 (interval includes 0) and became −0.03 ± 0.54 in the replicate; C's generation-10 rate vs flee is 0.31 (replicate) vs 0.74 (original). C is bimodal: 1 of 5 replicate seeds holds (0.84), 4 collapse (0.08–0.36). | "League vs latest-only: no overall difference. Against an unfamiliar scripted evader both agents often degrade late in training; a league benefit was *not* confirmed on an independent set of seeds." Honest "negative result" framing fits the deck's own Q2. |
-| §5.2 "The fixed-opponent tagger (A) improves only slowly ... ends below greedy" and §6 "failure is a reward-design issue" | **Seed-dependent.** Replicate A mean vs flee at gen 10 = 0.37 (equal to greedy's 0.37); seed 4 reached **1.00**. | "Self-play learns *faster and more reliably* than a fixed opponent" (not "the fixed opponent cannot learn"). Cite sparse reward as the likely reason, flagged as a hypothesis. |
-| §5.5 "T6–T10 ... only 0.41–0.66 against E3" | T6 vs E3 = **0.88**; the range holds for T7–T10 only. | "T7–T10 catch the old edge-hugging E3 only 41–66% of the time (T6: 88%)". |
+| §5.2 "The fixed-opponent tagger (A) improves only slowly ... ends below greedy" and §6 "failure is a reward-design issue" | **Seed-dependent.** Replicate A mean vs flee at gen 10 = 0.37 (equal to greedy's 0.37); seed 4 reached **1.00**. | "Self-play learns *faster* than a fixed opponent (generation-3 tag rate vs flee, replicate: A 0.07, B 0.85, C 0.97) and generalises better to learned opponents; given enough generations the fixed-opponent tagger can catch up against its own training partner." Do not say "more reliably": the replicate's spread across seeds is A 0.14–1.00, B 0.20–0.53, C 0.08–0.84. Cite sparse reward as the likely reason, flagged as a hypothesis. |
+| §5.5 "T6–T10 ... only 0.41–0.66 against E3" | T6 vs E3 = **0.88**; the range holds for T7–T10 only. | "In one seed (C, seed 0), T7–T10 caught the old edge-hugging E3 only 41–66% of the time (T6: 88%)". It did **not** reappear in the replicate (T7–T10 vs E3: 0.99–1.00), so present it as a single-seed observation. |
 | Learning-curve figure (§5.2) | A's curves are measured against the opponent A trained on; B/C never saw it. The evader panel's "A is best (0.80)" is therefore unsurprising. | If the figure is used, add: "A trained on this opponent; B and C did not." Do not present the evader panel as "fixed-opponent evaders are better". |
 
 ## 3. Process facts a grader may ask about
 
-- **Same code, 2 machines.** Training is bitwise reproducible for a given seed on one machine, but results differ across machines (floating point). This is why the replicate is "independent", not a repeat. Roughly 3 min per run on a laptop; the full 15-run study takes about 10 min on 8 cores.
+- **Same code, 2 machines.** Training is reproducible for a given seed on one machine (two seed-0 runs matched in every logged column except wall time), but results differ across machines (floating point). This is why the replicate is "independent", not a repeat. Roughly 3 min per run on a laptop; the full 15-run study takes about 10 min on 8 cores.
 - **One real bug found and fixed (commit `8522bcb`):** `scripts/tournament.py` hung on macOS/Windows because it lacked a `__main__` guard. It never affected the published numbers (made on Linux). Do not run the tournament live from an unfixed checkout on a Mac.
 - **Deck vs implementation differences to mention honestly:** the evader boundary penalty is a reward term not on slide 4; Q3 became "does self-play cycle?" instead of "who is the best?" and is one seed per run; logging is aggregate only (no raw observations/actions stored).
 - **Observation and reward asymmetry** (evader cannot see tagger velocity; only the evader is penalised for leaving the arena) is the report's own explanation for the weak evader. It is a hypothesis; it was not tested.
