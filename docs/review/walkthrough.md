@@ -44,11 +44,13 @@ Two small neural networks play 1-vs-1 tag on a 2D board. The **tagger** wants to
 
 ## 4. What the results say (verified numbers)
 
+All numbers are from `results/eval/*.csv` (the regenerated 15-run study: A, B, C × seeds 0–4). `REPORT/report.md` quotes an earlier run, so its numbers differ; see `presentation-notes.md` section 4.
+
 - **Scripted baselines:** greedy tagger catches a random evader 100% and the flee evader 37%. Those are the bars a learned agent has to clear.
-- **Q1, does self-play help?** Yes for the tagger. Held-out tag rate: A 0.51, B 0.80, C 0.79. Paired differences over 5 seeds: B−A +0.29 ± 0.15, C−A +0.28 ± 0.21 (both intervals exclude 0). For the evader, no measurable benefit (B−A +0.01, C−A −0.05; intervals include 0), and no learned evader matched the scripted flee evader (0.58 survival vs 0.30–0.36).
-- **Q2, does the league help?** Not overall (C−B tagger −0.01 ± 0.14). The league helps against opponents unlike anything in self-play: against flee, 0.75 (C) vs 0.34 (B), but three of five B seeds collapse so the interval is wide. **Treat this as suggestive, not a result:** a fresh seed-0 retrain did not reproduce it (C 0.10 vs B 0.34 against flee at generation 10; finding 11).
-- **Q3, progress or cycling?** Both. Every tagger generation beats the previous evader about 100% of the time (T_i vs E_(i−1) ≥ 0.975 in B and C), and late taggers (T6–T10) beat late evaders about 100%. But the matrix is not transitive: in run C, T3 beats E5–E10 (0.89–0.98) yet loses to E3 (0.31) and E4 (0.45); T4 and T5 beat E3/E4 (1.00) but fall to 0.34–0.60 against E5–E10. Late taggers do worse against the old edge-hugging E3 (T7–T10: 0.66 down to 0.41). Run B shows the same pattern more strongly.
-- **Forgetting:** final taggers beat their own earlier evaders (mean win rate 0.94 in B, 0.93 in C); final evaders lose to almost all earlier taggers.
+- **Q1, does self-play help?** Yes for the tagger, on the mixed held-out pool. Tag rate: A 0.47, B 0.81, C 0.86. Paired differences over 5 seeds: B−A +0.34 ± 0.27, C−A +0.39 ± 0.34 (both intervals exclude 0). Against the flee evader alone there is no gain (B−A −0.03 ± 0.52, C−A −0.06 ± 0.68). For the evader there is no measurable benefit, and no learned evader matched the scripted flee evader (survival 0.28–0.34 vs 0.68).
+- **Q2, does the league help?** No, not overall (C−B tagger +0.04 ± 0.11) and not against flee (C−B −0.03 ± 0.54). By generation 10 the mean tag rate vs flee is A 0.37, B 0.33, C 0.31; run C is bimodal (one seed 0.84, four seeds 0.08–0.36).
+- **Q3, progress or cycling?** Both, in the one seed tournaments are run for. In run C seed 0 every tagger generation beats the previous evader at least 99% of the time, and T7–T10 score at least 0.88 against every evader. Earlier generations are not transitive (T4 vs E4 0.56, T5 vs E5 0.45, T6 vs E6 0.60; lowest cell T1 vs E4 0.30). Run B seed 0 keeps swinging later (T7–T10 minimum 0.45).
+- **Forgetting:** final taggers beat their own earlier evaders (mean win rate 0.93 in B, 0.95 in C); final evaders lose to almost all earlier taggers (0.26 and 0.23).
 
 ## 5. Honest limitations a grader may ask about
 
@@ -56,7 +58,7 @@ Two small neural networks play 1-vs-1 tag on a 2D board. The **tagger** wants to
 - **Run A's tagger is weak because of sparse reward**, not a PPO bug: greedy catches the same flee evader 37% of the time, so the task is learnable, but a random-init tagger almost never scores. Self-play helps because early opponents are easy (a natural curriculum).
 - **Statistics:** 5 seeds per run give wide intervals; the tournament is one seed per run; evaluation samples actions stochastically; each run is only about 2M steps.
 - **Caveat on the learning-curve figure:** A's lines are scored against the opponent it trained on (in-distribution), B/C's are not.
-- **Known report error:** §5.5 says T6–T10 score 0.41–0.66 against E3; T6 actually scores 0.88 (finding 1 in `findings.md`).
+- **Report vs results:** the report quotes an earlier run and its league and tournament claims do not match `results/` (`presentation-notes.md` section 4).
 - **`scripts/tournament.py` hangs on macOS/Windows** (missing `__main__` guard, finding 10). Results are unaffected, but anyone re-running Q3 on a Mac will freeze their machine until it is fixed. If asked to demo the tournament live, run it on Linux or add the guard first.
 - Other low-severity items (boundary penalty not on slide 4, aggregate-only logging, Q3 reframed, README timing, untracked files): see `findings.md`.
 
@@ -66,13 +68,13 @@ Environment: `uv venv --python 3.13` and `uv pip install -r requirements.txt` on
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests (env, curriculum, league, Wilson CI, determinism, checkpoints) | `.venv/bin/python -m pytest tests -v` | 11 passed |
+| Unit and script tests (env, curriculum, league, Wilson CI, determinism, checkpoints, script imports) | `.venv/bin/python -m pytest tests -v` | 13 passed |
 | Smoke training | `.venv/bin/python scripts/train.py --config configs/smoke.yaml --seed 0 --out <scratch>` | ran end to end in about 5 s |
-| Committed checkpoint reproduces | `scripts/eval.py match --tagger tagger_final.pt --evader flee` / `random` | 0.805 / 0.785, identical to the CSV rows made on Linux |
-| Report numbers vs CSVs | `.venv/bin/python docs/review/check_report_numbers.py` | all baselines, held-out table, learning-curve claims, paired B−A and tournament claims match, **except one** (finding 1: T6 vs E3 = 0.88, not in 0.41–0.66). No evaluation leakage; A/B/C face equal pools |
-| One-seed retrain of A, B, C (isolated copy, 2.6–3.0 min each) | see `findings.md`, "One-seed rerun" | R1–R5 directional checks all pass; Q1 reproduces strongly; the league advantage (Q2) does not reproduce on this seed (finding 11) |
-| Figures | viewed all six PNGs | match captions; one cosmetic label overlap (finding 7) |
+| Full study | `results/` regenerated: 15 training runs, all evaluations, tournaments, figures | about 3 min per run; a second 15-run retrain on this machine matched `results/` |
+| Delivered agents | `scripts/eval.py match --tagger tagger_final.pt --evader evader_final.pt` | tag rate 0.99 (time to capture 28.4); the tagger scores 0.085 vs flee and 0.635 vs random |
+| Directional checks | `docs/review/check_rerun.py results` | R1–R5 pass |
+| Figures | viewed all PNGs | match their data; the paired-difference, final-vs-flee and loss figures are new |
 
-Not verified: the evader-side headline (no learned evader beats scripted flee) was not retrained, only recomputed from the committed 5-seed CSVs; the Q3 tournament matrix was recomputed from the committed CSV for seed 0 and re-run once on fresh checkpoints (different numbers; same qualitative pattern: mid-generation taggers swing between about 0.4 and 1.0 against neighbouring evaders, taggers from generation 7 on are near 1.0); PPO internals were verified by code reading, not by an independent reimplementation.
+Not verified: PPO internals were checked by code reading, not by an independent reimplementation; the tournament is one seed per setup; the evader-side headline rests on 5 seeds.
 
-Nothing in the teammate's code, results, report or README was modified. New files: `tests/test_catmouse.py`, `docs/review/{check_report_numbers,check_rerun}.py`, `docs/review/findings.md`, `docs/review/walkthrough.md`.
+`findings.md` is the audit record of the review. It still discusses the earlier run the report quotes, and where it and this file disagree on numbers, this file and `results/` are current. Teammate files changed: only `scripts/tournament.py` (the `__main__` guard). New files: `tests/`, `docs/review/`, the three new figures and `scripts/make_figures.py` edits.
