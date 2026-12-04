@@ -1,0 +1,13 @@
+dataset,pool,comparison,mean_diff,ci95,seeds
+"Original run (teammate's, Linux)",all,B_latest - A_fixed,0.28785714285714287,0.14773183961185216,5
+"Original run (teammate's, Linux)",all,C_league - A_fixed,0.27699999999999997,0.20865852651367298,5
+"Original run (teammate's, Linux)",all,C_league - B_latest,-0.010857142857142921,0.1403775334237015,5
+"Original run (teammate's, Linux)",flee,B_latest - A_fixed,0.06999999999999998,0.5090573969995917,5
+"Original run (teammate's, Linux)",flee,C_league - A_fixed,0.476,0.22901579390077006,5
+"Original run (teammate's, Linux)",flee,C_league - B_latest,0.406,0.5118954537950107,5
+Regenerated (this repo's results/),all,B_latest - A_fixed,0.34464285714285714,0.27429927943092836,5
+Regenerated (this repo's results/),all,C_league - A_fixed,0.38792857142857146,0.3381183384201455,5
+Regenerated (this repo's results/),all,C_league - B_latest,0.04328571428571426,0.11265106870187012,5
+Regenerated (this repo's results/),flee,B_latest - A_fixed,-0.029000000000000005,0.5183655060437568,5
+Regenerated (this repo's results/),flee,C_league - A_fixed,-0.06300000000000001,0.6820802037766526,5
+Regenerated (this repo's results/),flee,C_league - B_latest,-0.03400000000000001,0.5351707551950124,5

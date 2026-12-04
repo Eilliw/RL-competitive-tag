@@ -228,9 +228,148 @@ def fig_tournament():
         save(fig, f"tournament_{name}.png")
 
 
+COMPARES = [("B_latest", "A_fixed", "Self-play (B) − fixed (A)"), ("C_league", "A_fixed", "League (C) − fixed (A)"),
+            ("C_league", "B_latest", "League (C) − latest-only (B)")]
+
+
+def paired_tagger(path):
+    """Per-seed paired differences in tagger tag rate, for two opponent pools.
+    Returns {pool: {(a, b): (mean, ci95, per-seed diffs)}}; pool 'all' = every held-out opponent, 'flee' = flee evader only."""
+    h = pd.read_csv(path)
+    h = h[(h.role == "tagger") & (h.run != "scripted")]
+    out = {}
+    for pool, d in (("all", h), ("flee", h[h.opponent == "flee"])):
+        s = d.groupby(["run", "seed"]).tag_rate.mean().unstack("run")
+        out[pool] = {(a, b): (*mean_ci((s[a] - s[b]).values), (s[a] - s[b]).values) for a, b, _ in COMPARES}
+    return out
+
+
+def fig_paired_diff():
+    """Forest plot: paired difference between runs, regenerated results vs the original run (results/eval/original)."""
+    cur_p, orig_p = os.path.join(EV, "heldout.csv"), os.path.join(EV, "original", "heldout.csv")
+    if not os.path.exists(cur_p):
+        return
+    data = [("Regenerated (this repo's results/)", paired_tagger(cur_p), True)]
+    if os.path.exists(orig_p):
+        data.insert(0, ("Original run (teammate's, Linux)", paired_tagger(orig_p), False))
+    rows = [{"dataset": n, "pool": pool, "comparison": f"{a} - {b}", "mean_diff": m, "ci95": h, "seeds": len(v)}
+            for n, dd, _ in data for pool, cs in dd.items() for (a, b), (m, h, v) in cs.items()]
+    pd.DataFrame(rows).to_csv(os.path.join(EV, "summary_paired_pools.csv"), index=False)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharex=True, sharey=True)
+    ys = np.arange(len(COMPARES))[::-1]  # first comparison on top
+    for ax, pool, title in zip(axes, ["all", "flee"], ["All held-out opponents", "Flee evader only"]):
+        ax.axvline(0, color=INK2, lw=1, zorder=1)
+        for k, (name, dd, filled) in enumerate(data):
+            off = (0.2 if k == 0 else -0.2) if len(data) == 2 else 0
+            for y, (a, b, _) in zip(ys, COMPARES):
+                m, h, _v = dd[pool][(a, b)]
+                col = INK if filled else "#8a8a8a"
+                ax.plot([m - h, m + h], [y + off] * 2, color=col, lw=2, solid_capstyle="round", zorder=2)
+                ax.plot(m, y + off, "o", ms=9, mfc=col if filled else "white", mec=col, mew=2, zorder=3, label=name)
+                ax.text(m, y + off + (0.13 if off >= 0 else -0.13), f"{m:+.2f}", ha="center",
+                        va="bottom" if off >= 0 else "top", fontsize=8.5, color=INK if filled else INK2)
+        ax.set_yticks(ys, [c[2] for c in COMPARES])
+        ax.set_ylim(-0.7, len(COMPARES) - 0.3)
+        ax.set_xlim(-1.0, 1.0)
+        ax.set_xticks([-1, -0.5, 0, 0.5, 1], ["−1", "−0.5", "0", "+0.5", "+1"])
+        ax.set_title(title, loc="left", color=INK, fontsize=10)
+        ax.set_xlabel("difference in tag rate (positive = first run better)")
+        ax.grid(axis="y", visible=False)
+    h_, l_ = axes[0].get_legend_handles_labels()
+    uniq = dict(zip(l_, h_))
+    fig.legend(list(uniq.values()), list(uniq.keys()), loc="lower center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, -0.1))
+    fig.suptitle(y=1.02, t="Q1 / Q2 · paired difference in tagger tag rate (mean ± 95% CI over 5 seeds)",
+                 x=0.01, ha="left", color=INK)
+    save(fig, "paired_differences.png")
+
+
+def fig_final_vs_flee():
+    """One dot per seed: the final tagger of each run against the scripted flee evader."""
+    p = os.path.join(EV, "heldout.csv")
+    if not os.path.exists(p):
+        return
+    h = pd.read_csv(p)
+    d = h[(h.role == "tagger") & (h.opponent == "flee") & (h.run != "scripted")].sort_values(["run", "seed"])
+    d[["run", "seed", "tag_rate"]].to_csv(os.path.join(EV, "summary_final_vs_flee.csv"), index=False)
+    bp = os.path.join(EV, "baselines.csv")
+    fig, ax = plt.subplots(figsize=(6.6, 4.4))
+    if os.path.exists(bp):
+        b = pd.read_csv(bp)
+        g = b[(b.tagger_spec == "greedy") & (b.evader_spec == "flee")].tag_rate.iloc[0]
+        ax.axhline(g, color=INK2, ls="--", lw=1, zorder=1)
+        ax.text(2.93, g + 0.02, f"scripted greedy\ntagger = {g:.2f}", ha="right", va="bottom", fontsize=8, color=INK2)
+    for i, run in enumerate(RUNS):
+        v = d[d.run == run]
+        ax.scatter(i + np.linspace(-0.18, 0.18, len(v)), v.tag_rate, s=80, color=COLOR[run], marker=MARK[run],
+                   edgecolor="white", linewidth=1.5, zorder=3)
+        m = v.tag_rate.mean()
+        ax.hlines(m, i - 0.3, i + 0.3, color=INK, lw=2, zorder=2)
+        ax.text(i + 0.34, m, f"mean {m:.2f}", va="center", fontsize=9, color=INK, zorder=4,
+                bbox=dict(fc="white", ec="none", alpha=0.9, pad=1.5))
+    ax.set_xticks(range(len(RUNS)), [LABEL[r].replace(" · ", "\n").replace(" (", "\n(").replace(" + ", "\n+ ") for r in RUNS], fontsize=8)
+    ax.set_xlim(-0.6, 2.95)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("tag rate vs. flee evader")
+    ax.grid(axis="x", visible=False)
+    ax.set_title("Final tagger vs. the scripted flee evader: one dot per seed", loc="left", color=INK, fontsize=10)
+    save(fig, "final_vs_flee.png")
+
+
+def fig_loss():
+    """Training losses per role: value loss (log scale) and PPO policy loss, mean over seeds with 95% CI bands."""
+    logs = []
+    for f in glob.glob(os.path.join(R, "runs", "*_s*", "train_log.csv")):
+        m = re.match(r"(.+)_s(\d+)$", os.path.basename(os.path.dirname(f)))
+        if m.group(1) in RUNS:
+            d = pd.read_csv(f)
+            d["run"], d["seed"] = m.group(1), int(m.group(2))
+            logs.append(d)
+    if not logs:
+        return
+    df = pd.concat(logs)
+    df["bin"] = (df.role_step // 51200) * 51200
+    fig, axes = plt.subplots(2, 2, figsize=(10, 6.4), sharex=True, sharey="row")
+    for j, role in enumerate(["tagger", "evader"]):
+        d = df[df.role == role]
+        for i, (col, log) in enumerate([("v_loss", True), ("pg_loss", False)]):
+            ax = axes[i, j]
+            for run in RUNS:
+                ps = d[d.run == run].groupby(["seed", "bin"])[col].mean().reset_index()
+                if log:  # losses span orders of magnitude: average in log space, draw on a log axis
+                    ps[col] = np.log10(ps[col])
+                a = agg_seeds(ps, ["bin"], col).sort_values("bin")
+                x = a["bin"] / 1e6
+                lo, mid, hi = a["mean"] - a["ci"], a["mean"], a["mean"] + a["ci"]
+                if log:
+                    lo, mid, hi = 10 ** lo, 10 ** mid, 10 ** hi
+                ax.plot(x, mid, color=COLOR[run], lw=2, label=LABEL[run])
+                ax.fill_between(x, lo, hi, color=COLOR[run], alpha=0.13, lw=0)
+            if log:
+                ax.set_yscale("log")
+                ax.set_ylim(1e-3, 3e2)
+            else:
+                ax.axhline(0, color=INK2, lw=1, zorder=1)
+            ax.axvspan(0, 0.512, color="#000000", alpha=0.035, lw=0)  # evader speed ramp, generations 1-5
+            if i == 0:
+                ax.set_title(f"{role} training", loc="left", color=INK, fontsize=10)
+            if i == 1:
+                ax.set_xlabel(f"{role} env steps (M)")
+    axes[0, 0].text(0.52, 2.2e2, "evader speed ramp (gens 1–5)", fontsize=8, color=INK2, va="top")
+    axes[0, 0].set_ylabel("value loss (log scale)")
+    axes[1, 0].set_ylabel("policy loss (PPO clipped)")
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=8, bbox_to_anchor=(0.5, -0.04))
+    fig.suptitle(y=0.96, t="Training losses (mean over 5 seeds, band = 95% CI; value loss averaged on a log scale)",
+                 x=0.01, ha="left", color=INK)
+    save(fig, "loss_curves.png")
+
+
 if __name__ == "__main__":
     fig_training_curves()
     fig_learning_curves()
     fig_heldout()
     fig_forgetting()
     fig_tournament()
+    fig_paired_diff()
+    fig_final_vs_flee()
+    fig_loss()
