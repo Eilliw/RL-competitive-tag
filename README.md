@@ -1,6 +1,6 @@
 # Cat and Mouse — Competitive Self-Play in MPE2 Simple Tag
 
-CSCI 4922/5922 Final Project · Guilherme Avila & Willie Chuter
+CSCI 4922/5922 Final Project · Guilherme Loges & Willie Chuter
 
 We co-evolve a pursuer (**tagger**) and an evader with PPO in a 1-vs-1 version of
 [MPE2](https://mpe2.farama.org/) Simple Tag and ask:
@@ -9,9 +9,13 @@ We co-evolve a pursuer (**tagger**) and an evader with PPO in a 1-vs-1 version o
 - **Q2.** Does a league (80% latest opponent / 20% older checkpoints) beat latest-only self-play?
 - **Q3.** Does self-play make real progress, or does it cycle? (generation-vs-generation tournament)
 
-Results, plots and discussion are in [`REPORT/report.pdf`](REPORT/report.pdf) (source: `REPORT/report.md`). A plain-language tour of the code is in [`docs/review/walkthrough.md`](docs/review/walkthrough.md).
+**Final report:** [`REPORT/report.pdf`](REPORT/report.pdf) has the results, plots and discussion. A plain-language tour of the code is in [`docs/review/walkthrough.md`](docs/review/walkthrough.md).
 
 ![demo](results/figures/demo.gif)
+
+**Generation 1 vs generation 10:** [`results/figures/gen1_vs_gen10.gif`](results/figures/gen1_vs_gen10.gif) shows the run C seed 0 generation-1 tagger (left) and generation-10 tagger (right), each chasing the generation-10 evader from the same start.
+
+![gen1 vs gen10](results/figures/gen1_vs_gen10.gif)
 
 ## Setup
 
@@ -82,7 +86,7 @@ scripts/      train.py, eval.py, tournament.py, make_figures.py, render_demo.py
 tests/        unit tests (environment, curriculum, league, metrics, checkpoints, script imports)
 docs/         presentation-brief.md (deck handoff), review/ (audit notes, walkthrough, number checks)
 results/      runs/<run>_s<seed>/{checkpoints,train_log.csv,config.json}, eval/*.csv, figures/
-REPORT/       report.md / report.pdf
+REPORT/       report.pdf (final report)
 ```
 
 ## Environment notes (deviations from stock MPE2, all deliberate)

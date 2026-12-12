@@ -4,7 +4,7 @@ Give this file to the agent together with the files in section 7. It contains fa
 
 ## 1. The job
 
-Build a **PowerPoint deck (.pptx, 16:9)** for the CSCI 4922/5922 final project presentation on **December 4, 2026**. Presenters: **Guilherme Avila and Willie Chuter**. It follows our earlier pitch deck (`Cat_and_Mouse_Pitch.pptx`, 7 slides, Oct 19), so match its look (section 6) and reuse its slides 2 and 4 content where noted. Add speaker notes to every slide (2–4 sentences each, plain language, numbers copied from section 4).
+Build a **PowerPoint deck (.pptx, 16:9)** for the CSCI 4922/5922 final project presentation on **December 4, 2026**. Presenters: **Guilherme Loges and Willie Chuter**. It follows our earlier pitch deck (`Cat_and_Mouse_Pitch.pptx`, 7 slides, Oct 19), so match its look (section 6) and reuse its slides 2 and 4 content where noted. Add speaker notes to every slide (2–4 sentences each, plain language, numbers copied from section 4).
 
 ## 2. The project in plain language
 

@@ -31,7 +31,7 @@ Two small neural networks play 1-vs-1 tag on a 2D board. The **tagger** wants to
 | 6 | Metrics: tag rate, time to capture, survival, win vs earlier gens | `catmouse/evaluate.py:80-82`, `scripts/eval.py` (`cmd_forgetting`) | CSV columns present |
 | 7 | Two trained role-specific policies | `tagger_final.pt`, `evader_final.pt` (run C seed 0) | `test_root_final_agents_are_run_C_seed0_final` |
 | 7 | Learning curves + tournament heatmap | `results/figures/learning_curves.png`, `tournament_C_league_s0.png` | viewed |
-| 7 | Report, README, ethics, AI disclosure | `REPORT/report.md` §7, `README.md` | read |
+| 7 | Report, README, ethics, AI disclosure | `REPORT/report.pdf` (ethics and AI-use section), `README.md` | read |
 
 ## 3. How the code runs, step by step
 
